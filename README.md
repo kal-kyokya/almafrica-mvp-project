@@ -39,10 +39,10 @@ The guiding objective behind this implementation is simple:
 
 To illustrate this philosophy, imagine a user named <b>Zaïre</b> discovering the application.
 
-<b>1. Click 1: Zaïre opens the application through a shared link.</b>
-<b>2. Click 2: Rather than completing a lengthy registration form, he signs in using Google Single Sign-On, immediately creating his account and authenticating in a single action.</b>
-<b>3. Click 3: After arriving on the landing page, a concise one-minute hero video communicates the product's value proposition. A clearly visible call-to-action allows him to begin a purchase immediately.</b>
-<b>4.Click 4: His payment provider prompts for biometric confirmation (such as Face ID or fingerprint authentication). Once confirmed, the transaction is completed and recorded in the system.</b>
+<b>1. Click 1: Zaïre opens the application through a shared link.</b><br />
+<b>2. Click 2: Rather than completing a lengthy registration form, he signs in using Google Single Sign-On, immediately creating his account and authenticating in a single action.</b><br />
+<b>3. Click 3: After arriving on the landing page, a concise one-minute hero video communicates the product's value proposition. A clearly visible call-to-action allows him to begin a purchase immediately.</b><br />
+<b>4.Click 4: His payment provider prompts for biometric confirmation (such as Face ID or fingerprint authentication). Once confirmed, the transaction is completed and recorded in the system.</b><br />
 
 From discovery to purchase, the entire journey requires only four meaningful user interactions.
 
