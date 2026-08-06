@@ -12,4 +12,4 @@ Base URL: `/api/`.
 | GET | `/admin/users/` | Admin | List users. |
 | GET | `/admin/users/:id` | Admin | View a user profile. |
 
-Avatar uploads accept JPEG, PNG, or WEBP files up to 2MB.
+Avatar uploads accept JPEG, PNG, or WEBP files up to 2MB (i.e. Images).
