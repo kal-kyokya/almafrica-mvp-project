@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getAuthProviders } from '../services/api';
 
@@ -45,7 +45,6 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault();
     setError('');
-    setNotice('');
     setIsSubmitting(true);
 
     try {
