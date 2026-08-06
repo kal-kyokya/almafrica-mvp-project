@@ -22,6 +22,15 @@ function Nav() {
         <span>Almafrica</span>
       </NavLink>
       <div className="nav-links">
+        <h6>
+	    <i>
+		<a href="https://almafrica.com/en"
+		   target="_blank"
+		   rel="noopener noreferrer">
+		    Almafrica Official website
+		</a>
+	    </i>
+	</h6>
         {!isAuthenticated && <NavLink to="/login">Login</NavLink>}
         {!isAuthenticated && <NavLink to="/register" className="nav-cta">Get started</NavLink>}
         {isAuthenticated && <NavLink to="/home">Home</NavLink>}

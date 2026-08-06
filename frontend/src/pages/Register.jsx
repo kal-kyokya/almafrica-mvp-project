@@ -34,7 +34,7 @@ export default function Register() {
   return (
     <main className="page-shell">
       <section className="auth-card" aria-labelledby="register-title">
-        <p className="eyebrow">Start learning</p>
+        <p className="eyebrow">Transform African Agriculture</p>
         <h1 id="register-title">Create your account</h1>
         <p>Use Google for the smoothest onboarding experience, or create a local account for assessment.</p>
         <a className="google-button" href={`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'}/auth/google/`}>
