@@ -44,8 +44,7 @@ Environment variables:
 ```bash
 sudo apt update
 sudo apt install -y nodejs npm
-node -v
-npm -v
+node -v; npm -v
 npm create vite@latest frontend -- --template react
 cd frontend
 npm install
