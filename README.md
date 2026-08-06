@@ -1,57 +1,81 @@
-<!--
-Jean-Paul KYOKYA — Weekly Work Log (Brag List)
-Repository: kal-kyokya
-Created: {{ 2025-05-31 }}
--->
+# Almafrica Authentication MVP
 
-> _“Give me six hours to chop down a tree, and I will spend the first four sharpening the axe.” — Abraham Lincoln._
+A production-minded full-stack authentication application built with React + Vite, Django REST Framework, SQLite, JWT authentication, and Google OAuth-ready configuration.
 
-<!-- Let's think about how best to implement this project. Let's Go! -->
+Product philosophy: **Minimize user friction while maintaining security and maintainability.** People do not buy what you sell, or how you made it; they buy why you made it. This MVP therefore optimizes for fast onboarding, automatic profile creation, clear roles, and straightforward maintenance.
 
----
+## Repository structure
 
-# Jean-Paul KYOKYA with Almafrica — Take-Home Engineering Challenge
-<b>Start Date:</b> Wednesday, August 5th, 2025<br />
-<b>Location:</b> Nairobi, Kenya<br />
-<b>Project description:</b> Build a small application that shows how you understand a problem, make technical decisions, connect components, and communicate your reasoning.<br />
+```text
+frontend/  React + Vite client
+backend/   Django + DRF API
+docs       Architecture, API, testing, assumptions, and trade-offs
+```
 
----
+## Installation
 
-> "<b>People don't buy what you sell, or how you made it; they buy why you made it.</b>" — Simon Sinek
+### Backend
 
-The purpose of this application extends beyond demonstrating authentication, authorization, and profile management. It is an opportunity to demonstrate how technical decisions can be driven by user experience rather than by technology alone.
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+```
 
-We live in a world defined by speed and convenience. Paying bills, ordering groceries, advertising products, managing finances, and even receiving medical care have become increasingly digital. As digital experiences continue to compete for users' attention, businesses place significant emphasis on user retention and reducing churn.
+Environment variables:
 
-One design assumption guided this project:
+- `DJANGO_SECRET_KEY`
+- `DJANGO_DEBUG`
+- `DJANGO_ALLOWED_HOSTS`
+- `DB_ENGINE` and `DB_NAME` for PostgreSQL migration
+- `CORS_ALLOWED_ORIGINS`
+- `GOOGLE_OAUTH_CLIENT_ID`
+- `GOOGLE_OAUTH_CLIENT_SECRET`
+- `EMAIL_BACKEND`
+- `DEFAULT_FROM_EMAIL`
 
-<b>The average user has a low tolerance for unnecessarily long digital processes.</b>
+### Frontend
 
-Whether this assumption is measured through conversion rates, funnel analytics, or user behavior studies, the underlying principle remains consistent: every additional step introduces friction, and friction increases the likelihood that a user abandons the journey before completing their goal.
+```bash
+cd frontend
+npm install
+cp .env.example .env # optional
+npm run dev
+```
 
-As software engineers, our responsibility is not only to build systems that function correctly, but also to design experiences that minimize unnecessary effort while remaining secure, reliable, and intuitive.
+## Running
 
-Although the functional requirements of this project are intentionally simple—account creation, authentication, user profiles, profile images, welcome emails, and role-based access control—they can still be approached with a product mindset.
+Start the backend with `python manage.py runserver` from `backend`. Start the frontend with `npm run dev` from `frontend/`.
 
-The guiding objective behind this implementation is simple:
+## Configuration
 
-<b>Reduce the number of interactions required for a new user to reach the application's primary value.</b>
+Google OAuth is configured with `social-auth-app-django` settings and can be activated by supplying Google client credentials and adding the desired OAuth callback UI. Email uses Django's email backend; console email is the development default. Uploaded media is stored under `backend/media/` in development and served by Django when `DEBUG=True`.
 
-To illustrate this philosophy, imagine a user named <b>Zaïre</b> discovering the application.
+## Testing
 
-<b>1. Click 1: Zaïre opens the application through a shared link.</b><br />
-<b>2. Click 2: Rather than completing a lengthy registration form, he signs in using Google Single Sign-On, immediately creating his account and authenticating in a single action.</b><br />
-<b>3. Click 3: After arriving on the landing page, a concise one-minute hero video communicates the product's value proposition. A clearly visible call-to-action allows him to begin a purchase immediately.</b><br />
-<b>4.Click 4: His payment provider prompts for biometric confirmation (such as Face ID or fingerprint authentication). Once confirmed, the transaction is completed and recorded in the system.</b><br />
+Run backend tests with `cd backend && python manage.py test`. Run frontend tests with `cd frontend && npm test`.
 
-From discovery to purchase, the entire journey requires only four meaningful user interactions.
+## Architecture
 
-While the payment flow itself is outside the scope of this assessment, it serves as an architectural north star. Every design decision in this project is evaluated against the same question:
+See `docs/architecture.md` for diagrams and flow details. The frontend uses Context API for auth state, React Router protected routes, and Axios service modules. The backend uses DRF serializers/views, dedicated permissions, Django signals for profile/email side effects, and service functions for business actions.
 
-<b>Does this reduce friction for the user without compromising security, maintainability, or scalability?</b>
+## Technical decisions
 
-This philosophy influences choices such as using Google Single Sign-On to eliminate password fatigue, automatic profile creation after authentication, role-based authorization to separate administrative functionality cleanly, and asynchronous welcome emails that avoid delaying the user's experience.
+- React + Vite: fast development feedback with a small bundle-oriented toolchain.
+- Django REST Framework: mature authentication, permissions, serialization, and admin ecosystem.
+- REST instead of GraphQL: simpler contract for a small CRUD/auth MVP.
+- Google OAuth: minimizes onboarding friction by reducing password fatigue.
+- Context API: sufficient app-wide auth state without Redux ceremony.
+- DRF permissions: centralized, testable authorization rules.
+- SQLite by default: zero-friction local setup with environment-driven migration path to PostgreSQL.
+- Feature branches: each capability is isolated, committed, and merged deliberately.
 
-Ultimately, this project is not simply about implementing required features. It is about demonstrating how engineering decisions can be guided by a clear product philosophy: helping users reach value as quickly and effortlessly as possible.
+## Trade-offs, assumptions, limitations, future work
 
-> I use click count as a proxy for friction rather than as a strict success metric. The goal is not to minimize clicks at any cost, but to eliminate unnecessary interactions while preserving clarity, trust, and security.
+See `docs/tradeoffs.md` and `docs/assumptions.md`.
+
+Known limitations: no payment integration, no refresh token rotation, no rate limiting, no password reset, no production deployment, no background workers, and no object storage.
+
+Future improvements: Redis, Celery, Docker, CI/CD, GitHub Actions, monitoring, PostgreSQL, cloud storage, email queues, caching, and WebSockets.
