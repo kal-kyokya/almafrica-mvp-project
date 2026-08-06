@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { updateProfile } from '../services/api';
-import { validateAvatar } from '../utils/avatar';
+import { validateAvatar } from '../utils';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Profile() {
