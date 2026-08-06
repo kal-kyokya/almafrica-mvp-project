@@ -59,7 +59,7 @@ export default function Login() {
   }
 
   const google = providers?.google;
-  const googleUrl = google?.login_url || `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'}/auth/google/`;
+  const googleFallbackMessage = 'Google Sign-In status could not be loaded. Use email and password sign-in for this demo.';
 
   return (
     <main className="page-shell">
@@ -79,16 +79,18 @@ export default function Login() {
           <button className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</button>
         </form>
         <p className="divider">Sign in with credentials or</p>
-        {google?.available ? (
-          <a className="google-button" href={googleUrl}>
-            <span className="google-mark" aria-hidden="true">G</span>
-            Continue with Google
-          </a>
-        ) : (
-          <div className="google-button unavailable" role="status" aria-live="polite">
-            <span className="google-mark" aria-hidden="true">G</span>
-            <span>{google?.message || 'Checking Google Sign-In availability…'}</span>
-          </div>
+        <button
+          className="google-button"
+          type="button"
+          onClick={() => setError(googleFallbackMessage)}
+        >
+          <span className="google-mark" aria-hidden="true">G</span>
+          Continue with Google
+        </button>
+        {google?.available === false && (
+          <p className="google-status" role="status" aria-live="polite">
+            {google?.message || googleFallbackMessage}
+          </p>
         )}
         {error && <p role="alert">{error}</p>}
         <p>New here? <Link to="/register">Create an account</Link>.</p>

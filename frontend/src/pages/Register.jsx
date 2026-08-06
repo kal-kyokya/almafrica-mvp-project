@@ -23,7 +23,7 @@ export default function Register() {
       .catch(() => setProviders({
         google: {
           available: false,
-          message: 'Google Sign-In status could not be loaded. Create a local account for this demo.',
+          message: 'Google Sign-In status could not be loaded. Use email and password sign-in for this demo.',
         },
       }));
   }, []);
@@ -48,7 +48,7 @@ export default function Register() {
   }
 
   const google = providers?.google;
-  const googleUrl = google?.login_url || `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'}/auth/google/`;
+  const googleFallbackMessage = 'Google Sign-In status could not be loaded. Use email and password sign-in for this demo.';
 
   return (
     <main className="page-shell">
@@ -66,16 +66,18 @@ export default function Register() {
           <button className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Create account'}</button>
         </form>
         <p className="divider">Register with email or</p>
-        {google?.available ? (
-          <a className="google-button" href={googleUrl}>
-            <span className="google-mark" aria-hidden="true">G</span>
-            Continue with Google
-          </a>
-        ) : (
-          <div className="google-button unavailable" role="status" aria-live="polite">
-            <span className="google-mark" aria-hidden="true">G</span>
-            <span>{google?.message || 'Checking Google Sign-In availability…'}</span>
-          </div>
+        <button
+          className="google-button"
+          type="button"
+          onClick={() => setError(googleFallbackMessage)}
+        >
+          <span className="google-mark" aria-hidden="true">G</span>
+          Continue with Google
+        </button>
+        {google?.available === false && (
+          <p className="google-status" role="status" aria-live="polite">
+            {google?.message || googleFallbackMessage}
+          </p>
         )}
         {error && <p role="alert">{error}</p>}
         <p>Already have an account? <Link to="/login">Sign in</Link>.</p>
