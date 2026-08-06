@@ -17,9 +17,11 @@ docs       Architecture, API, testing, assumptions, and trade-offs
 ### Backend
 
 ```bash
+mkdir backend
 cd backend
 python -m venv .venv
 source .venv/bin/activate
+emacs requirements.txt
 pip install -r requirements.txt
 django-admin startproject config .
 python manage.py migrate
@@ -40,6 +42,11 @@ Environment variables:
 ### Frontend
 
 ```bash
+sudo apt update
+sudo apt install -y nodejs npm
+node -v
+npm -v
+npm create vite@latest frontend -- --template react
 cd frontend
 npm install
 cp .env.example .env # optional
