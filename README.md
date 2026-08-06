@@ -1,5 +1,7 @@
 # Almafrica MVP
 
+#### Visit here [Almafrica by Jean-Paul KYOKYA](https://almafrica.kalkyokya.tech)
+
 A Django + React/Vite MVP prepared to demonstrate end-to-end product functionality without requiring third-party infrastructure during assessment.
 
 ## Demo Configuration
