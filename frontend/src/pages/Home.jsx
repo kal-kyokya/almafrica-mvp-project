@@ -5,6 +5,40 @@ const bunnyStreamUrl = import.meta.env.VITE_BUNNY_STREAM_URL || 'https://iframe.
 
 export default function Home() {
   const [status, setStatus] = useState('');
-  const onPurchase = async () => { setStatus('Starting secure checkout…'); try { const result = await startPurchase(); setStatus(result.message); } catch { setStatus('We could not start checkout. Please try again.'); } };
-  return <main className="home-page"><section className="product-hero"><div className="hero-copy"><p className="eyebrow">Almafrica</p><h1>Learn, purchase, and unlock African excellence in one trusted experience.</h1><p className="value-prop">A frictionless education marketplace where learners move from discovery to payment with confidence.</p><button className="primary-button hero-cta" onClick={onPurchase}>Purchase Now</button>{status && <p className="purchase-status" role="status">{status}</p>}</div><div className="video-shell"><iframe title="Almafrica product story" src={bunnyStreamUrl} loading="eager" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen /></div></section></main>;
+  const [isPurchasing, setIsPurchasing] = useState(false);
+
+  async function onPurchase() {
+    setStatus('Starting secure checkout…');
+    setIsPurchasing(true);
+
+    try {
+      const result = await startPurchase();
+      setStatus(result.message);
+    } catch {
+      setStatus('We could not start checkout. Please try again.');
+    } finally {
+      setIsPurchasing(false);
+    }
+  }
+
+  return (
+    <main className="home-page">
+      <section className="product-hero" aria-labelledby="home-title">
+        <div className="hero-copy">
+          <p className="eyebrow">Almafrica learning marketplace</p>
+          <h1 id="home-title">Unlock African excellence with a trusted path from discovery to payment.</h1>
+          <p className="value-prop">Almafrica gives learners a polished, secure place to explore premium education, preview the experience, and move into checkout with confidence.</p>
+          <div className="hero-actions">
+            <button className="primary-button hero-cta" onClick={onPurchase} disabled={isPurchasing}>
+              {isPurchasing ? 'Opening checkout…' : 'Purchase now'}
+            </button>
+          </div>
+          {status && <p className="purchase-status" role="status">{status}</p>}
+        </div>
+        <div className="video-shell" aria-label="Almafrica product video">
+          <iframe title="Almafrica product story" src={bunnyStreamUrl} loading="eager" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        </div>
+      </section>
+    </main>
+  );
 }
