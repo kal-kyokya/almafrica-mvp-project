@@ -1,6 +1,6 @@
 from django.urls import path
 from .views import (
-    RegisterView, MeView,
+    RegisterView, AuthProviderStatusView, GoogleOAuthUnavailableView, MeView,
     ProfileUpdateView, AdminUserListView,
     AdminUserDetailView
 )
@@ -10,6 +10,12 @@ urlpatterns = [
     path(
         'auth/register/',
         RegisterView.as_view(), name='register'),
+    path(
+        'auth/providers/',
+        AuthProviderStatusView.as_view(), name='auth-providers'),
+    path(
+        'auth/google/',
+        GoogleOAuthUnavailableView.as_view(), name='google-oauth-demo-fallback'),
     path(
         'me/',
         MeView.as_view(), name='me'),
