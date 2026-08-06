@@ -1,88 +1,57 @@
-# Almafrica Authentication MVP
+# Almafrica MVP
 
-A production-minded full-stack authentication application built with React + Vite, Django REST Framework, SQLite, JWT authentication, and Google OAuth-ready configuration.
+A Django + React/Vite MVP prepared for production deployment.
 
-Product philosophy: **Minimize user friction while maintaining security and maintainability.** People do not buy what you sell, or how you made it; they buy why you made it. This MVP therefore optimizes for fast onboarding, automatic profile creation, clear roles, and straightforward maintenance.
+## Product journey
 
-## Repository structure
+Unauthenticated visitors are sent to `/login`. Email login, account creation, and Google OAuth all redirect authenticated users to `/home`, the product home page. The home hero fills the initial viewport, embeds the Bunny Stream URL from `VITE_BUNNY_STREAM_URL`, and exposes the primary `Purchase Now` CTA.
 
-```text
-frontend/  React + Vite client
-backend/   Django + DRF API
-docs       Architecture, API, testing, assumptions, and trade-offs
-```
+## Purchase architecture
 
-## Installation
+The frontend calls `startPurchase()` in `frontend/src/services/purchase.js`. That function is the payment-provider seam. Replace its placeholder request with a checkout-session call for Stripe, Apple Pay, Google Pay, M-Pesa, or another provider. The backend endpoint `/api/purchases/placeholder/` currently returns a handoff response; in production, add provider webhook handlers there and record completed purchases only after verified provider callbacks.
 
-### Backend
+## Environment
+
+Copy `.env.example` to `.env` and set production values. Important variables:
+
+- `DJANGO_SECRET_KEY`: required secret, never commit the real value.
+- `DJANGO_DEBUG=False`: production default.
+- `DJANGO_ALLOWED_HOSTS`: comma-separated backend hosts.
+- `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`: frontend origins.
+- `FRONTEND_URL`: public frontend URL used for OAuth redirects.
+- `VITE_API_BASE_URL`: backend origin consumed by Vite.
+- `VITE_BUNNY_STREAM_URL`: Bunny Stream iframe URL with autoplay, muted, loop, and playsinline query parameters.
+
+## Google OAuth configuration
+
+Create a Google OAuth 2.0 Client ID in Google Cloud Console and set:
+
+- Authorized JavaScript origin: your `FRONTEND_URL`.
+- Authorized redirect URI: `https://<backend-host>/auth/complete/google-oauth2/`.
+- Environment variables: `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`.
+
+The backend uses `social-auth-app-django` with Google OAuth2. Successful Google authentication creates a Django user if needed, mints JWT tokens, and redirects to `/auth/callback`, which stores the tokens and sends the user to `/home`.
+
+## Local development
 
 ```bash
-mkdir backend
-cd backend
 python -m venv .venv
-source .venv/bin/activate
-emacs requirements.txt
-pip install -r requirements.txt
-django-admin startproject config .
-python manage.py migrate
-```
-
-Environment variables:
-
-- `DJANGO_SECRET_KEY`
-- `DJANGO_DEBUG`
-- `DJANGO_ALLOWED_HOSTS`
-- `DB_ENGINE` and `DB_NAME` for PostgreSQL migration
-- `CORS_ALLOWED_ORIGINS`
-- `GOOGLE_OAUTH_CLIENT_ID`
-- `GOOGLE_OAUTH_CLIENT_SECRET`
-- `EMAIL_BACKEND`
-- `DEFAULT_FROM_EMAIL`
-
-### Frontend
-
-```bash
-sudo apt update
-sudo apt install -y nodejs npm
-node -v; npm -v
-npm create vite@latest frontend -- --template react
+. .venv/bin/activate
+pip install -r backend/requirements.txt
+python backend/manage.py migrate
+python backend/manage.py runserver
 cd frontend
-npm install
-cp .env.example .env # optional
+npm ci
 npm run dev
 ```
 
-## Running
+## Production deployment
 
-Start the backend with `python manage.py runserver` from `backend`. Start the frontend with `npm run dev` from `frontend/`.
+- Use `Dockerfile` for the Django API and `frontend/Dockerfile` for the static frontend served by nginx.
+- `docker-compose.yml` wires both services for deployment smoke tests.
+- Static files are served with WhiteNoise; secure cookies, HSTS, CORS, CSRF, and logging are environment-driven.
+- Health checks should call `GET /api/health/`.
 
-## Configuration
+## CI
 
-Google OAuth is configured with `social-auth-app-django` settings and can be activated by supplying Google client credentials and adding the desired OAuth callback UI. Email uses Django's email backend; console email is the development default. Uploaded media is stored under `backend/media/` in development and served by Django when `DEBUG=True`.
-
-## Testing
-
-Run backend tests with `cd backend && python manage.py test`. Run frontend tests with `cd frontend && npm test`.
-
-## Architecture
-
-See `docs/architecture.md` for diagrams and flow details. The frontend uses Context API for auth state, React Router protected routes, and Axios service modules. The backend uses DRF serializers/views, dedicated permissions, Django signals for profile/email side effects, and service functions for business actions.
-
-## Technical decisions
-
-- React + Vite: fast development feedback with a small bundle-oriented toolchain.
-- Django REST Framework: mature authentication, permissions, serialization, and admin ecosystem.
-- REST instead of GraphQL: simpler contract for a small CRUD/auth MVP.
-- Google OAuth: minimizes onboarding friction by reducing password fatigue.
-- Context API: sufficient app-wide auth state without Redux ceremony.
-- DRF permissions: centralized, testable authorization rules.
-- SQLite by default: zero-friction local setup with environment-driven migration path to PostgreSQL.
-- Feature branches: each capability is isolated, committed, and merged deliberately.
-
-## Trade-offs, assumptions, limitations, future work
-
-See `docs/tradeoffs.md` and `docs/assumptions.md`.
-
-Known limitations: no payment integration, no refresh token rotation, no rate limiting, no password reset, no production deployment, no background workers, and no object storage.
-
-Future improvements: Redis, Celery, Docker, CI/CD, GitHub Actions, monitoring, PostgreSQL, cloud storage, email queues, caching, and WebSockets.
+GitHub Actions runs Django deployment checks/tests and frontend lint/test/build verification.
