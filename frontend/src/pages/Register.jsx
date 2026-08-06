@@ -35,7 +35,11 @@ export default function Register() {
 
     try {
       await register(form);
-      navigate('/login');
+      navigate('/login', {
+        state: {
+          notice: 'Account created successfully. A welcome email is on its way—check the development console when using the local email backend.',
+        },
+      });
     } catch (err) {
       setError(err.response?.data?.email?.[0] || 'Registration failed.');
     } finally {

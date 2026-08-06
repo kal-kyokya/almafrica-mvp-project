@@ -4,13 +4,32 @@ import { useAuth } from '../contexts/AuthContext';
 import { getAuthProviders } from '../services/api';
 
 export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const initialAuthError = new URLSearchParams(location.search).get('auth_error') || '';
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [providers, setProviders] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
-  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.search || location.state?.notice) {
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.pathname, location.search, location.state, navigate]);
+
+  useEffect(() => {
+    getAuthProviders()
+      .then(setProviders)
+      .catch(() => setProviders({
+        google: {
+          available: false,
+          message: 'Google Sign-In status could not be loaded. Use email and password sign-in for this demo.',
+        },
+      }));
+  }, []);
 
   useEffect(() => {
     getAuthProviders()
@@ -26,6 +45,7 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault();
     setError('');
+    setNotice('');
     setIsSubmitting(true);
 
     try {

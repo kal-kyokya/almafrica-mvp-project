@@ -110,3 +110,6 @@ button:disabled { cursor: not-allowed; opacity: 0.65; transform: none !important
   .user-list li, .definition-list div { flex-direction: column; }
   .definition-list dd { text-align: left; }
 }
+
+.success-message { color: #16a34a; font-weight: 750; }
+.error-message { color: #f87171; font-weight: 750; }
