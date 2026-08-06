@@ -1,4 +1,8 @@
+import logging
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.shortcuts import redirect
 from rest_framework import generics, permissions, status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
@@ -7,16 +11,59 @@ from .models import Profile
 from .permissions import IsAdminProfile
 from .serializers import RegisterSerializer, ProfileSerializer, UserSerializer
 
+logger = logging.getLogger(__name__)
 User = get_user_model()
+
+
+def google_oauth_configured() -> bool:
+    return bool(settings.SOCIAL_AUTH_GOOGLE_OAUTH2_KEY and settings.SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET)
 
 
 class RegisterView(generics.CreateAPIView):
     permission_classes = [permissions.AllowAny]
     serializer_class = RegisterSerializer
 
+
+class AuthProviderStatusView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        google_available = google_oauth_configured()
+        message = (
+            'Google Sign-In is available.'
+            if google_available
+            else 'Google Sign-In is unavailable because OAuth credentials have not been configured. Use email and password sign-in for this demo.'
+        )
+        if not google_available:
+            logger.info(message)
+        return Response({
+            'google': {
+                'available': google_available,
+                'login_url': request.build_absolute_uri('/auth/login/google-oauth2/') if google_available else None,
+                'message': message,
+            },
+            'local': {
+                'available': True,
+                'message': 'Local email/password authentication is available.',
+            },
+        })
+
+
+class GoogleOAuthUnavailableView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        if google_oauth_configured():
+            return redirect('/auth/login/google-oauth2/')
+        message = 'Google Sign-In is unavailable because OAuth credentials have not been configured. Use local email/password authentication.'
+        logger.info(message)
+        return Response({'detail': message, 'fallback': 'local_email_password'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 class MeView(APIView):
     def get(self, request):
         return Response(UserSerializer(request.user, context={'request': request}).data)
+
 
 class ProfileUpdateView(generics.RetrieveUpdateAPIView):
     serializer_class = ProfileSerializer

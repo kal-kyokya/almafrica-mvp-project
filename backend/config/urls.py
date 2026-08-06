@@ -12,7 +12,9 @@ urlpatterns = [
     path('api/auth/token/refresh/',
          TokenRefreshView.as_view(), name='token_refresh'),
     path('api/',
-         include('accounts.urls'))
+         include('accounts.urls')),
+    path('auth/',
+         include('social_django.urls', namespace='social'))
 ]
 
 if settings.DEBUG:
