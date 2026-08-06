@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
     return <main className="page-shell"><p className="status-card" role="status">Loading your session…</p></main>;
   }
 
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/register" replace />;
   if (adminOnly && !isAdmin) return <Navigate to="/home" replace />;
 
   return children;

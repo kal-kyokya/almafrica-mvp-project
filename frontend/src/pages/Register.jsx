@@ -53,9 +53,19 @@ export default function Register() {
   return (
     <main className="page-shell">
       <section className="auth-card" aria-labelledby="register-title">
-        <p className="eyebrow">Start learning</p>
+        <p className="eyebrow">Transform African Agriculture</p>
         <h1 id="register-title">Create your account</h1>
         <p>Use Google for the smoothest onboarding experience, or create a local account for assessment.</p>
+        <form className="form-stack" onSubmit={submit}>
+          {fields.map((field) => (
+            <label key={field.name}>
+              <span className="label-text">{field.label}</span>
+              <input type={field.type} autoComplete={field.autoComplete} value={form[field.name]} onChange={(e) => set(field.name, e.target.value)} required />
+            </label>
+          ))}
+          <button className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Create account'}</button>
+        </form>
+        <p className="divider">Register with email or</p>
         {google?.available ? (
           <a className="google-button" href={googleUrl}>
             <span className="google-mark" aria-hidden="true">G</span>
@@ -67,16 +77,6 @@ export default function Register() {
             <span>{google?.message || 'Checking Google Sign-In availability…'}</span>
           </div>
         )}
-        <p className="divider">or register with email</p>
-        <form className="form-stack" onSubmit={submit}>
-          {fields.map((field) => (
-            <label key={field.name}>
-              <span className="label-text">{field.label}</span>
-              <input type={field.type} autoComplete={field.autoComplete} value={form[field.name]} onChange={(e) => set(field.name, e.target.value)} required />
-            </label>
-          ))}
-          <button className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Create account'}</button>
-        </form>
         {error && <p role="alert">{error}</p>}
         <p>Already have an account? <Link to="/login">Sign in</Link>.</p>
       </section>

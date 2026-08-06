@@ -122,7 +122,6 @@ CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173').split(',') if o.strip()
 ]
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
-LOGIN_ERROR_URL = f'{FRONTEND_URL}/login?auth_error=Google%20Sign-In%20could%20not%20be%20completed.%20Please%20use%20email%20and%20password%20sign-in.'
 
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND','django.core.mail.backends.console.EmailBackend')
 

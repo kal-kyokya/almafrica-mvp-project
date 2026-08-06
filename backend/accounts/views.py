@@ -1,5 +1,4 @@
 import logging
-from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -58,9 +57,6 @@ class GoogleOAuthUnavailableView(APIView):
             return redirect('/auth/login/google-oauth2/')
         message = 'Google Sign-In is unavailable because OAuth credentials have not been configured. Use local email/password authentication.'
         logger.info(message)
-        if 'text/html' in request.headers.get('Accept', ''):
-            query = urlencode({'auth_error': message})
-            return redirect(f'{settings.FRONTEND_URL}/login?{query}')
         return Response({'detail': message, 'fallback': 'local_email_password'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 

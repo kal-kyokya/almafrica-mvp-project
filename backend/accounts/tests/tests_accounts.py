@@ -149,14 +149,6 @@ class DemoInfrastructureFallbackTests(TestCase):
         self.assertEqual(res.status_code, 503)
         self.assertEqual(res.data['fallback'], 'local_email_password')
 
-
-    @override_settings(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY='', SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET='', FRONTEND_URL='http://localhost:5173')
-    def test_google_entrypoint_redirects_browser_to_login_with_error(self):
-        res = self.client.get('/api/auth/google/', HTTP_ACCEPT='text/html')
-
-        self.assertEqual(res.status_code, 302)
-        self.assertIn('http://localhost:5173/login?auth_error=', res['Location'])
-
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend', EMAIL_HOST='127.0.0.1', EMAIL_PORT=1)
     def test_registration_succeeds_when_optional_email_provider_fails(self):
         res = self.client.post(
