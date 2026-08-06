@@ -7,12 +7,16 @@ export default function AuthCallback() {
   useEffect(() => {
     const access = params.get('access');
     const refresh = params.get('refresh');
+    const authError = params.get('auth_error') || params.get('error') || params.get('message');
 
     if (access && refresh) {
       localStorage.setItem('authTokens', JSON.stringify({ access, refresh }));
+      window.location.replace('/home');
+      return;
     }
 
-    window.location.replace('/home');
+    const message = authError || 'Google Sign-In could not be completed. Please use email and password sign-in.';
+    window.location.replace(`/login?auth_error=${encodeURIComponent(message)}`);
   }, [params]);
 
   return (

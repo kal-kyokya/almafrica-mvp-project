@@ -1,18 +1,41 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { getAuthProviders } from '../services/api';
 
 export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const initialAuthError = new URLSearchParams(location.search).get('auth_error') || '';
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialAuthError);
+  const [notice, setNotice] = useState(location.state?.notice || '');
+  const [providers, setProviders] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
-  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.search || location.state?.notice) {
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.pathname, location.search, location.state, navigate]);
+
+  useEffect(() => {
+    getAuthProviders()
+      .then(setProviders)
+      .catch(() => setProviders({
+        google: {
+          available: false,
+          message: 'Google Sign-In status could not be loaded. Use email and password sign-in for this demo.',
+        },
+      }));
+  }, []);
 
   async function submit(e) {
     e.preventDefault();
     setError('');
+    setNotice('');
     setIsSubmitting(true);
 
     try {
@@ -25,17 +48,28 @@ export default function Login() {
     }
   }
 
+  const google = providers?.google;
+  const googleUrl = google?.login_url || `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'}/auth/google/`;
+
   return (
     <main className="page-shell">
       <section className="auth-card" aria-labelledby="login-title">
         <p className="eyebrow">Welcome back</p>
         <h1 id="login-title">Sign in to Almafrica</h1>
         <p>Google SSO is the fastest path in production; JWT login remains available for local assessment.</p>
-        <a className="google-button" href={`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'}/auth/google/`}>
-          <span className="google-mark" aria-hidden="true">G</span>
-          Continue with Google
-        </a>
+        {google?.available ? (
+          <a className="google-button" href={googleUrl}>
+            <span className="google-mark" aria-hidden="true">G</span>
+            Continue with Google
+          </a>
+        ) : (
+          <div className="google-button unavailable" role="status" aria-live="polite">
+            <span className="google-mark" aria-hidden="true">G</span>
+            <span>{google?.message || 'Checking Google Sign-In availability…'}</span>
+          </div>
+        )}
         <p className="divider">or sign in with credentials</p>
+        {notice && <p className="success-message" role="status">{notice}</p>}
         <form className="form-stack" onSubmit={submit}>
           <label>
             <span className="label-text">Username</span>
@@ -47,7 +81,7 @@ export default function Login() {
           </label>
           <button className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</button>
         </form>
-        {error && <p role="alert">{error}</p>}
+        {error && <p className="error-message" role="alert">{error}</p>}
         <p>New here? <Link to="/register">Create an account</Link>.</p>
       </section>
     </main>

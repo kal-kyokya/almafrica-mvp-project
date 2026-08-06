@@ -128,3 +128,47 @@ class PermissionAndProfileTests(TestCase):
             format='multipart'
         )
         self.assertEqual(res.status_code, 200)
+
+
+class DemoInfrastructureFallbackTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    @override_settings(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY='', SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET='')
+    def test_google_provider_reports_local_fallback_when_unconfigured(self):
+        res = self.client.get('/api/auth/providers/')
+
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.data['google']['available'])
+        self.assertTrue(res.data['local']['available'])
+
+    @override_settings(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY='', SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET='')
+    def test_google_entrypoint_returns_meaningful_unavailable_response(self):
+        res = self.client.get('/api/auth/google/')
+
+        self.assertEqual(res.status_code, 503)
+        self.assertEqual(res.data['fallback'], 'local_email_password')
+
+
+    @override_settings(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY='', SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET='', FRONTEND_URL='http://localhost:5173')
+    def test_google_entrypoint_redirects_browser_to_login_with_error(self):
+        res = self.client.get('/api/auth/google/', HTTP_ACCEPT='text/html')
+
+        self.assertEqual(res.status_code, 302)
+        self.assertIn('http://localhost:5173/login?auth_error=', res['Location'])
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend', EMAIL_HOST='127.0.0.1', EMAIL_PORT=1)
+    def test_registration_succeeds_when_optional_email_provider_fails(self):
+        res = self.client.post(
+            '/api/auth/register/',
+            {
+                'username':'grace',
+                'email':'grace@example.com',
+                'name':'Grace Hopper',
+                'password':'strong-pass-123'
+            },
+            format='json'
+        )
+
+        self.assertEqual(res.status_code, 201)
+        self.assertTrue(User.objects.filter(username='grace').exists())

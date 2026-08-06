@@ -53,3 +53,9 @@ export async function listUsers() {
 
     return data;
 }
+
+export async function getAuthProviders() {
+    const { data } = await api.get('/auth/providers/');
+
+    return data;
+}
