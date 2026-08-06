@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { startPurchase } from '../services/purchase';
 
-const bunnyStreamUrl = import.meta.env.VITE_BUNNY_STREAM_URL || 'https://iframe.mediadelivery.net/embed/000000/00000000-0000-0000-0000-000000000000?autoplay=true&muted=true&loop=true&playsinline=true';
+const bunnyStreamUrl = import.meta.env.VITE_BUNNY_STREAM_URL || 'https://iframe.mediadelivery.net/embed/603147/76fb3b05-8909-45eb-bce3-7191634dd4cb?autoplay=true&loop=true&playsinline=true';
 
 export default function Home() {
   const [status, setStatus] = useState('');
@@ -25,12 +25,12 @@ export default function Home() {
     <main className="home-page">
       <section className="product-hero" aria-labelledby="home-title">
         <div className="hero-copy">
-          <p className="eyebrow">Almafrica learning marketplace</p>
-          <h1 id="home-title">Unlock African excellence with a trusted path from discovery to payment.</h1>
-          <p className="value-prop">Almafrica gives learners a polished, secure place to explore premium education, preview the experience, and move into checkout with confidence.</p>
+          <p className="eyebrow">Almafrica: Agritech social enterprise</p>
+          <h1 id="home-title">D.R. Congo is Almafrica's pilot country & primary operational hub.</h1>
+          <p className="value-prop">The World Cup 2026 took place in the United States of America, where Almafrica maintains an institutional presence, with operations based in Minnesota.</p>
           <div className="hero-actions">
             <button className="primary-button hero-cta" onClick={onPurchase} disabled={isPurchasing}>
-              {isPurchasing ? 'Opening checkout…' : 'Purchase now'}
+              {isPurchasing ? 'Opening checkout…' : 'Watch now'}
             </button>
           </div>
           {status && <p className="purchase-status" role="status">{status}</p>}

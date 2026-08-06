@@ -30,7 +30,7 @@ export default function Login() {
 
     try {
       await login(username, password);
-      navigate('/profile');
+      navigate('/home');
     } catch {
       setError('Invalid credentials.');
     } finally {
@@ -47,18 +47,6 @@ export default function Login() {
         <p className="eyebrow">Welcome back</p>
         <h1 id="login-title">Sign in to Almafrica</h1>
         <p>Google SSO is the fastest path in production; JWT login remains available for local assessment.</p>
-        {google?.available ? (
-          <a className="google-button" href={googleUrl}>
-            <span className="google-mark" aria-hidden="true">G</span>
-            Continue with Google
-          </a>
-        ) : (
-          <div className="google-button unavailable" role="status" aria-live="polite">
-            <span className="google-mark" aria-hidden="true">G</span>
-            <span>{google?.message || 'Checking Google Sign-In availability…'}</span>
-          </div>
-        )}
-        <p className="divider">or sign in with credentials</p>
         <form className="form-stack" onSubmit={submit}>
           <label>
             <span className="label-text">Username</span>
@@ -70,6 +58,18 @@ export default function Login() {
           </label>
           <button className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</button>
         </form>
+        <p className="divider">Sign in with credentials or</p>
+        {google?.available ? (
+          <a className="google-button" href={googleUrl}>
+            <span className="google-mark" aria-hidden="true">G</span>
+            Continue with Google
+          </a>
+        ) : (
+          <div className="google-button unavailable" role="status" aria-live="polite">
+            <span className="google-mark" aria-hidden="true">G</span>
+            <span>{google?.message || 'Checking Google Sign-In availability…'}</span>
+          </div>
+        )}
         {error && <p role="alert">{error}</p>}
         <p>New here? <Link to="/register">Create an account</Link>.</p>
       </section>
