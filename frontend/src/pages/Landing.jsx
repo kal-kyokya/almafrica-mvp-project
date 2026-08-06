@@ -1,3 +1,19 @@
-import { Navigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-export default function Landing() { const { isAuthenticated } = useAuth(); return <Navigate to={isAuthenticated ? '/home' : '/login'} replace />; }
+import { Link } from 'react-router-dom';
+
+export default function Landing() {
+    return (
+	<main className="hero">
+	    <h1>
+		Almafrica Auth MVP
+	    </h1>
+
+	    <p>
+		Minimize user friction while maintaining security and maintainability.
+	    </p>
+
+	    <Link to="/register">
+		Get started
+	    </Link>
+	</main>
+    );
+}
