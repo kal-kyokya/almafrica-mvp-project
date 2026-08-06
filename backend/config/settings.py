@@ -21,7 +21,6 @@ INSTALLED_APPS = [
     'social_django',
     'accounts.apps.AccountsConfig',
 ]
-
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
@@ -32,7 +31,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware'
 ]
-
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
@@ -73,6 +71,7 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME':'django.contrib.auth.password_validation.NumericPasswordValidator'
     }
 ]
+LANGUAGE_CODE = 'en-us'; TIME_ZONE = 'UTC'; USE_I18N = True; USE_TZ = True
 
 LANGUAGE_CODE='en-us'
 TIME_ZONE='UTC'
